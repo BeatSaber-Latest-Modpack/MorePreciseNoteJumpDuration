@@ -28,7 +28,18 @@ namespace MorePreciseNoteJumpDuration.Managers
             }
 
             PlayerSettingsPanelController playerSettingsPanelController = _gameplaySetupViewController.GetField<PlayerSettingsPanelController, GameplaySetupViewController>("_playerSettingsPanelController");
+            if (playerSettingsPanelController == null)
+            {
+                Plugin.logger.Warn("PlayerSettingsPanelController not found");
+                return;
+            }
+
             FormattedFloatListSettingsController noteJumpDurationTypeSettingsDropdown = playerSettingsPanelController.GetField<FormattedFloatListSettingsController, PlayerSettingsPanelController>("_noteJumpFixedDurationSettingsController");
+            if (noteJumpDurationTypeSettingsDropdown == null || noteJumpDurationTypeSettingsDropdown.values == null || noteJumpDurationTypeSettingsDropdown.values.Length == 0)
+            {
+                Plugin.logger.Warn("Note jump fixed duration settings controller not found");
+                return;
+            }
 
             float min_value = noteJumpDurationTypeSettingsDropdown.values[0];
             float max_value = noteJumpDurationTypeSettingsDropdown.values[noteJumpDurationTypeSettingsDropdown.values.Length - 1];
@@ -39,19 +50,16 @@ namespace MorePreciseNoteJumpDuration.Managers
 
         private float[] GetValues(float min_value, float max_value)
         {
-            float[] values = new float[CalculateNumberOfElements(min_value, max_value)];
-            int j = 0;
-            for (float i = min_value; i <= max_value; i += _config.Step)
+            float step = _config.Step > 0f ? _config.Step : 0.025f;
+            int count = (int)Math.Round((max_value - min_value) / step) + 1;
+            float[] values = new float[count];
+            for (int j = 0; j < count; j++)
             {
-                values[j] = i;
-                j++;
+                // Compute each entry from its index (no accumulated float drift) and round to
+                // 3 decimals so stored settings match entries via Mathf.Approximately.
+                values[j] = (float)Math.Round(Math.Min(min_value + j * step, max_value), 3);
             }
             return values;
-        }
-
-        private int CalculateNumberOfElements(float min_value, float max_value)
-        {
-            return ((int) Math.Round((max_value - min_value) / _config.Step)) + 1;
         }
     }
 }
