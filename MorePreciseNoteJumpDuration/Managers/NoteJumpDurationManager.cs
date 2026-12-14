@@ -28,7 +28,18 @@ namespace MorePreciseNoteJumpDuration.Managers
             }
 
             PlayerSettingsPanelController playerSettingsPanelController = _gameplaySetupViewController.GetField<PlayerSettingsPanelController, GameplaySetupViewController>("_playerSettingsPanelController");
+            if (playerSettingsPanelController == null)
+            {
+                Plugin.logger.Warn("PlayerSettingsPanelController not found");
+                return;
+            }
+
             FormattedFloatListSettingsController noteJumpDurationTypeSettingsDropdown = playerSettingsPanelController.GetField<FormattedFloatListSettingsController, PlayerSettingsPanelController>("_noteJumpFixedDurationSettingsController");
+            if (noteJumpDurationTypeSettingsDropdown == null || noteJumpDurationTypeSettingsDropdown.values == null || noteJumpDurationTypeSettingsDropdown.values.Length == 0)
+            {
+                Plugin.logger.Warn("Note jump fixed duration settings controller not found");
+                return;
+            }
 
             float min_value = noteJumpDurationTypeSettingsDropdown.values[0];
             float max_value = noteJumpDurationTypeSettingsDropdown.values[noteJumpDurationTypeSettingsDropdown.values.Length - 1];
